@@ -1,0 +1,923 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OrganLink — Donation Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ── Reset & Variables ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d1117;
+      --bg2:       #161b22;
+      --bg3:       #1c2333;
+      --border:    #30363d;
+      --accent:    #3fb950;
+      --accent2:   #58a6ff;
+      --accent3:   #f78166;
+      --accent4:   #d2a8ff;
+      --text:      #e6edf3;
+      --text-muted:#8b949e;
+      --card-bg:   #161b22;
+      --success:   #238636;
+      --danger:    #da3633;
+      --warning:   #9e6a03;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Scrollbar ──────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── Header ────────────────────────────────────────────── */
+    header {
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem;
+      display: flex;
+      align-items: center;
+      height: 60px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.4rem;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .logo span { color: var(--text); }
+
+    .header-sub {
+      margin-left: 1rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      border-left: 1px solid var(--border);
+      padding-left: 1rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    /* ── Layout ─────────────────────────────────────────────── */
+    .layout {
+      display: flex;
+      min-height: calc(100vh - 60px);
+    }
+
+    /* ── Sidebar ─────────────────────────────────────────────── */
+    .sidebar {
+      width: 220px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      padding: 1.5rem 0;
+      flex-shrink: 0;
+      position: sticky;
+      top: 60px;
+      height: calc(100vh - 60px);
+      overflow-y: auto;
+    }
+
+    .nav-section {
+      margin-bottom: 1.5rem;
+    }
+
+    .nav-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 0 1.2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.5rem 1.2rem;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      border-left: 2px solid transparent;
+      transition: all 0.15s;
+      font-weight: 400;
+    }
+
+    .nav-item:hover {
+      color: var(--text);
+      background: var(--bg3);
+      border-left-color: var(--border);
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+      background: rgba(63,185,80,0.08);
+      border-left-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .nav-icon { font-size: 1rem; width: 18px; text-align: center; }
+
+    /* ── Main content ───────────────────────────────────────── */
+    .main {
+      flex: 1;
+      padding: 2rem;
+      max-width: 960px;
+    }
+
+    /* ── Pages ──────────────────────────────────────────────── */
+    .page { display: none; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    /* ── Page headers ───────────────────────────────────────── */
+    .page-header { margin-bottom: 1.5rem; }
+
+    .page-title {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      color: var(--text);
+      margin-bottom: 0.25rem;
+    }
+
+    .page-desc { color: var(--text-muted); font-size: 0.875rem; }
+
+    /* ── Cards ──────────────────────────────────────────────── */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* ── Forms ──────────────────────────────────────────────── */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      padding: 0.5rem 0.75rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(88,166,255,0.12);
+    }
+
+    select option { background: var(--bg2); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── Buttons ─────────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--success);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: #2ea043; }
+
+    .btn-secondary {
+      background: var(--bg3);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .form-actions { margin-top: 1rem; display: flex; gap: 0.75rem; align-items: center; }
+
+    /* ── Toast ──────────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      padding: 0.75rem 1.25rem;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      z-index: 9999;
+      display: none;
+      max-width: 320px;
+      border: 1px solid;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    #toast.success { background: #0d2119; border-color: var(--accent); color: var(--accent); }
+    #toast.error   { background: #1f0b0b; border-color: var(--accent3); color: var(--accent3); }
+
+    /* ── Data Table ─────────────────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    thead tr { border-bottom: 1px solid var(--border); }
+
+    th {
+      text-align: left;
+      padding: 0.6rem 0.75rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid rgba(48,54,61,0.5);
+      color: var(--text);
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-green  { background: rgba(63,185,80,0.15);  color: var(--accent); }
+    .badge-blue   { background: rgba(88,166,255,0.15); color: var(--accent2); }
+    .badge-red    { background: rgba(247,129,102,0.15);color: var(--accent3); }
+    .badge-purple { background: rgba(210,168,255,0.15);color: var(--accent4); }
+    .badge-yellow { background: rgba(210,153,34,0.15); color: #e3b341; }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 0.75rem; }
+
+    /* ── Dashboard stat cards ────────────────────────────────── */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2rem;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* ── Section tag colors ──────────────────────────────────── */
+    .c-green  { color: var(--accent); }
+    .c-blue   { color: var(--accent2); }
+    .c-red    { color: var(--accent3); }
+    .c-purple { color: var(--accent4); }
+    .c-yellow { color: #e3b341; }
+  </style>
+</head>
+<body>
+
+<!-- ── Header ──────────────────────────────────────────────── -->
+<header>
+  <a class="logo" href="#">&#10084;&#65039; Organ<span>Link</span></a>
+  <span class="header-sub">Donation Management System</span>
+</header>
+
+<div class="layout">
+
+  <!-- ── Sidebar ─────────────────────────────────────────────── -->
+  <aside class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">Overview</div>
+      <div class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">🏠</span> Dashboard
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Registration</div>
+      <div class="nav-item" data-page="users">
+        <span class="nav-icon">👤</span> Users
+      </div>
+      <div class="nav-item" data-page="patients">
+        <span class="nav-icon">🏥</span> Patients
+      </div>
+      <div class="nav-item" data-page="donors">
+        <span class="nav-icon">💉</span> Donors
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Management</div>
+      <div class="nav-item" data-page="organizations">
+        <span class="nav-icon">🏢</span> Organizations
+      </div>
+      <div class="nav-item" data-page="doctors">
+        <span class="nav-icon">👨‍⚕️</span> Doctors
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Records</div>
+      <div class="nav-item" data-page="transplants">
+        <span class="nav-icon">📋</span> Transplants
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ─────────────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- DASHBOARD ────────────────────────────────────────────── -->
+    <div id="page-dashboard" class="page active">
+      <div class="page-header">
+        <div class="page-title">Dashboard</div>
+        <div class="page-desc">Overview of organ donation records</div>
+      </div>
+
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-value c-blue" id="stat-users">–</div><div class="stat-label">Users</div></div>
+        <div class="stat-card"><div class="stat-value c-purple" id="stat-patients">–</div><div class="stat-label">Patients</div></div>
+        <div class="stat-card"><div class="stat-value c-green" id="stat-donors">–</div><div class="stat-label">Donors</div></div>
+        <div class="stat-card"><div class="stat-value c-yellow" id="stat-doctors">–</div><div class="stat-label">Doctors</div></div>
+        <div class="stat-card"><div class="stat-value c-red" id="stat-transplants">–</div><div class="stat-label">Transplants</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Recent Transplant Records</div>
+        <div class="table-wrap" id="dash-transplants">Loading…</div>
+      </div>
+    </div>
+
+    <!-- USERS ─────────────────────────────────────────────────── -->
+    <div id="page-users" class="page">
+      <div class="page-header">
+        <div class="page-title">User Registration</div>
+        <div class="page-desc">Register a new person in the system</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ Add User</div>
+        <form id="form-user" onsubmit="submitForm(event,'users',userPayload)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label>
+              <input id="u-name" type="text" placeholder="e.g. Arun Kumar" required />
+            </div>
+            <div class="form-group">
+              <label>Date of Birth</label>
+              <input id="u-dob" type="date" required />
+            </div>
+            <div class="form-group full">
+              <label>Address</label>
+              <input id="u-address" type="text" placeholder="Street, City, State" required />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Register User</button>
+            <button class="btn btn-secondary" type="button" onclick="loadTable('users','tbl-users')">Refresh List</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👥 All Users</div>
+        <div class="table-wrap" id="tbl-users">Loading…</div>
+      </div>
+    </div>
+
+    <!-- PATIENTS ──────────────────────────────────────────────── -->
+    <div id="page-patients" class="page">
+      <div class="page-header">
+        <div class="page-title">Patient Registration</div>
+        <div class="page-desc">Register a user who needs an organ transplant</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ Add Patient</div>
+        <form id="form-patient" onsubmit="submitForm(event,'patients',patientPayload)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>User (Linked)</label>
+              <select id="p-user" required><option value="">— Select User —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Organ Required</label>
+              <select id="p-organ" required>
+                <option value="">— Select Organ —</option>
+                <option>Kidney</option><option>Heart</option><option>Liver</option>
+                <option>Lung</option><option>Pancreas</option><option>Cornea</option>
+                <option>Bone Marrow</option><option>Intestine</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Reason for Procurement</label>
+              <textarea id="p-reason" placeholder="Medical reason / diagnosis…" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Register Patient</button>
+            <button class="btn btn-secondary" type="button" onclick="loadTable('patients','tbl-patients')">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏥 All Patients</div>
+        <div class="table-wrap" id="tbl-patients">Loading…</div>
+      </div>
+    </div>
+
+    <!-- DONORS ────────────────────────────────────────────────── -->
+    <div id="page-donors" class="page">
+      <div class="page-header">
+        <div class="page-title">Donor Registration</div>
+        <div class="page-desc">Register a person willing to donate an organ</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ Add Donor</div>
+        <form id="form-donor" onsubmit="submitForm(event,'donors',donorPayload)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>User (Linked)</label>
+              <select id="d-user" required><option value="">— Select User —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Organ to Donate</label>
+              <select id="d-organ" required>
+                <option value="">— Select Organ —</option>
+                <option>Kidney</option><option>Heart</option><option>Liver</option>
+                <option>Lung</option><option>Pancreas</option><option>Cornea</option>
+                <option>Bone Marrow</option><option>Intestine</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Reason for Donation</label>
+              <textarea id="d-reason" placeholder="Motivation / circumstances…" required></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Register Donor</button>
+            <button class="btn btn-secondary" type="button" onclick="loadTable('donors','tbl-donors')">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">💉 All Donors</div>
+        <div class="table-wrap" id="tbl-donors">Loading…</div>
+      </div>
+    </div>
+
+    <!-- ORGANIZATIONS ─────────────────────────────────────────── -->
+    <div id="page-organizations" class="page">
+      <div class="page-header">
+        <div class="page-title">Organization Management</div>
+        <div class="page-desc">Manage hospitals and transplant centers</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ Add Organization</div>
+        <form id="form-org" onsubmit="submitForm(event,'organizations',orgPayload)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Organization Name</label>
+              <input id="o-name" type="text" placeholder="e.g. Apollo Hospitals" required />
+            </div>
+            <div class="form-group">
+              <label>Location</label>
+              <input id="o-location" type="text" placeholder="City, State" required />
+            </div>
+            <div class="form-group">
+              <label>Government Approved?</label>
+              <select id="o-approved">
+                <option value="1">Yes</option>
+                <option value="0">No</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Add Organization</button>
+            <button class="btn btn-secondary" type="button" onclick="loadTable('organizations','tbl-orgs')">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🏢 All Organizations</div>
+        <div class="table-wrap" id="tbl-orgs">Loading…</div>
+      </div>
+    </div>
+
+    <!-- DOCTORS ───────────────────────────────────────────────── -->
+    <div id="page-doctors" class="page">
+      <div class="page-header">
+        <div class="page-title">Doctor Management</div>
+        <div class="page-desc">Manage transplant surgeons and specialists</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ Add Doctor</div>
+        <form id="form-doctor" onsubmit="submitForm(event,'doctors',doctorPayload)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Doctor Name</label>
+              <input id="doc-name" type="text" placeholder="e.g. Dr. Ramesh Iyer" required />
+            </div>
+            <div class="form-group">
+              <label>Specialization</label>
+              <input id="doc-spec" type="text" placeholder="e.g. Transplant Surgery" required />
+            </div>
+            <div class="form-group">
+              <label>Organization</label>
+              <select id="doc-org"><option value="">— None —</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Add Doctor</button>
+            <button class="btn btn-secondary" type="button" onclick="loadTable('doctors','tbl-docs')">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">👨‍⚕️ All Doctors</div>
+        <div class="table-wrap" id="tbl-docs">Loading…</div>
+      </div>
+    </div>
+
+    <!-- TRANSPLANTS ───────────────────────────────────────────── -->
+    <div id="page-transplants" class="page">
+      <div class="page-header">
+        <div class="page-title">Transplant Records</div>
+        <div class="page-desc">Log a transplant and view all records with full JOIN query</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">➕ New Transplant Record</div>
+        <form id="form-transplant" onsubmit="submitForm(event,'transplants',transplantPayload)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Patient</label>
+              <select id="t-patient" required><option value="">— Select Patient —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Donor</label>
+              <select id="t-donor" required><option value="">— Select Donor —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Doctor</label>
+              <select id="t-doctor" required><option value="">— Select Doctor —</option></select>
+            </div>
+            <div class="form-group">
+              <label>Transplant Date</label>
+              <input id="t-date" type="date" required />
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="t-status" required>
+                <option value="Scheduled">Scheduled</option>
+                <option value="Completed">Completed</option>
+                <option value="Failed">Failed</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Save Record</button>
+            <button class="btn btn-secondary" type="button" onclick="loadTransplants()">Refresh</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 All Transplant Records <span style="font-size:0.65rem;color:var(--text-muted);font-weight:400;margin-left:0.4rem;">(Multi-table JOIN)</span></div>
+        <div class="table-wrap" id="tbl-transplants">Loading…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+const API = 'http://localhost:3000/api';
+
+// ── Toast ──────────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = type;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ── Navigation ─────────────────────────────────────────────
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => {
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+    const page = el.dataset.page;
+    document.getElementById('page-' + page).classList.add('active');
+    onPageOpen(page);
+  });
+});
+
+function onPageOpen(page) {
+  if (page === 'dashboard')     loadDashboard();
+  if (page === 'users')         loadTable('users', 'tbl-users');
+  if (page === 'patients')      { populateSelect('users','p-user','User_ID','Name'); loadTable('patients','tbl-patients'); }
+  if (page === 'donors')        { populateSelect('users','d-user','User_ID','Name'); loadTable('donors','tbl-donors'); }
+  if (page === 'organizations') loadTable('organizations','tbl-orgs');
+  if (page === 'doctors')       { populateSelect('organizations','doc-org','Organization_ID','Org_Name'); loadTable('doctors','tbl-docs'); }
+  if (page === 'transplants')   {
+    populateSelect('patients', 't-patient', 'Patient_ID', 'Name', 'Organ_Required');
+    populateSelect('donors',   't-donor',   'Donor_ID',   'Name', 'Organ_Donated');
+    populateSelect('doctors',  't-doctor',  'Doctor_ID',  'Name', 'Specialization');
+    loadTransplants();
+  }
+}
+
+// ── Populate Dropdowns ──────────────────────────────────────
+async function populateSelect(endpoint, selectId, valField, labelField, extra) {
+  try {
+    const data = await apiFetch(endpoint);
+    const sel = document.getElementById(selectId);
+    const current = sel.value;
+    sel.innerHTML = '<option value="">— Select —</option>';
+    data.forEach(row => {
+      const opt = document.createElement('option');
+      opt.value = row[valField];
+      opt.textContent = extra ? `${row[labelField]} (${row[extra]})` : row[labelField];
+      sel.appendChild(opt);
+    });
+    if (current) sel.value = current;
+  } catch(e) {}
+}
+
+// ── API Helpers ─────────────────────────────────────────────
+async function apiFetch(endpoint, options) {
+  const res = await fetch(`${API}/${endpoint}`, options);
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Request failed');
+  return data;
+}
+
+// ── Generic form submit ─────────────────────────────────────
+async function submitForm(e, endpoint, payloadFn) {
+  e.preventDefault();
+  try {
+    const payload = payloadFn();
+    const result = await apiFetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    toast('✅ ' + result.message);
+    e.target.reset();
+    // Refresh the table
+    if (endpoint === 'users')         loadTable('users','tbl-users');
+    if (endpoint === 'patients')      loadTable('patients','tbl-patients');
+    if (endpoint === 'donors')        loadTable('donors','tbl-donors');
+    if (endpoint === 'organizations') loadTable('organizations','tbl-orgs');
+    if (endpoint === 'doctors')       loadTable('doctors','tbl-docs');
+    if (endpoint === 'transplants')   loadTransplants();
+    // Re-populate dropdowns too
+    if (endpoint === 'users')         { populateSelect('users','p-user','User_ID','Name'); populateSelect('users','d-user','User_ID','Name'); }
+    if (endpoint === 'patients')      populateSelect('patients','t-patient','Patient_ID','Name','Organ_Required');
+    if (endpoint === 'donors')        populateSelect('donors','t-donor','Donor_ID','Name','Organ_Donated');
+    if (endpoint === 'organizations') populateSelect('organizations','doc-org','Organization_ID','Org_Name');
+    if (endpoint === 'doctors')       populateSelect('doctors','t-doctor','Doctor_ID','Name','Specialization');
+  } catch(err) {
+    toast('❌ ' + err.message, 'error');
+  }
+}
+
+// ── Payload builders ────────────────────────────────────────
+const userPayload      = () => ({ name: v('u-name'), address: v('u-address'), dob: v('u-dob') });
+const patientPayload   = () => ({ user_id: v('p-user'), organ_required: v('p-organ'), reason: v('p-reason') });
+const donorPayload     = () => ({ user_id: v('d-user'), organ_donated: v('d-organ'), reason: v('d-reason') });
+const orgPayload       = () => ({ org_name: v('o-name'), location: v('o-location'), government_approved: v('o-approved') });
+const doctorPayload    = () => ({ name: v('doc-name'), specialization: v('doc-spec'), organization_id: v('doc-org') || null });
+const transplantPayload= () => ({ patient_id: v('t-patient'), donor_id: v('t-donor'), doctor_id: v('t-doctor'), transplant_date: v('t-date'), status: v('t-status') });
+
+const v = id => document.getElementById(id).value;
+
+// ── Generic table loader ────────────────────────────────────
+const COLUMNS = {
+  users:         [['User_ID','ID'],['Name','Name'],['Address','Address'],['DOB','Date of Birth']],
+  patients:      [['Patient_ID','ID'],['Name','Patient'],['Organ_Required','Organ'],['Reason_For_Procurement','Reason']],
+  donors:        [['Donor_ID','ID'],['Name','Donor'],['Organ_Donated','Organ'],['Reason_For_Donation','Reason']],
+  organizations: [['Organization_ID','ID'],['Org_Name','Name'],['Location','Location'],['Government_Approved','Govt Approved']],
+  doctors:       [['Doctor_ID','ID'],['Name','Name'],['Specialization','Specialization'],['Org_Name','Organization']],
+};
+
+async function loadTable(endpoint, containerId) {
+  const container = document.getElementById(containerId);
+  try {
+    const data = await apiFetch(endpoint);
+    const cols = COLUMNS[endpoint];
+    if (!data.length) { container.innerHTML = emptyState(); return; }
+    let html = '<table><thead><tr>';
+    cols.forEach(([,label]) => html += `<th>${label}</th>`);
+    html += '</tr></thead><tbody>';
+    data.forEach(row => {
+      html += '<tr>';
+      cols.forEach(([key]) => {
+        let val = row[key] ?? '—';
+        if (key === 'Government_Approved') val = val ? '<span class="badge badge-green">Yes</span>' : '<span class="badge badge-red">No</span>';
+        if (key === 'DOB') val = formatDate(val);
+        html += `<td>${val}</td>`;
+      });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state"><div>❌ ${e.message}</div></div>`;
+  }
+}
+
+// ── Transplant table ────────────────────────────────────────
+async function loadTransplants() {
+  const container = document.getElementById('tbl-transplants');
+  try {
+    const data = await apiFetch('transplants');
+    if (!data.length) { container.innerHTML = emptyState(); return; }
+    let html = `<table><thead><tr>
+      <th>#</th><th>Patient</th><th>Organ</th><th>Donor</th><th>Donated</th>
+      <th>Doctor</th><th>Organization</th><th>Date</th><th>Status</th>
+    </tr></thead><tbody>`;
+    data.forEach(row => {
+      const statusBadge = {
+        'Completed': 'badge-green', 'Scheduled': 'badge-blue',
+        'Failed': 'badge-red', 'Cancelled': 'badge-yellow'
+      }[row.Status] || 'badge-blue';
+      html += `<tr>
+        <td>${row.Transplant_ID}</td>
+        <td>${row.Patient_Name}</td>
+        <td><span class="badge badge-purple">${row.Organ_Required}</span></td>
+        <td>${row.Donor_Name}</td>
+        <td><span class="badge badge-blue">${row.Organ_Donated}</span></td>
+        <td>${row.Doctor_Name}</td>
+        <td>${row.Org_Name || '—'}</td>
+        <td>${formatDate(row.Transplant_Date)}</td>
+        <td><span class="badge ${statusBadge}">${row.Status}</span></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state"><div>❌ ${e.message}</div></div>`;
+  }
+}
+
+// ── Dashboard ───────────────────────────────────────────────
+async function loadDashboard() {
+  const endpoints = ['users','patients','donors','doctors','transplants'];
+  const ids = ['stat-users','stat-patients','stat-donors','stat-doctors','stat-transplants'];
+  endpoints.forEach(async (ep, i) => {
+    try {
+      const data = await apiFetch(ep);
+      document.getElementById(ids[i]).textContent = data.length;
+    } catch(e) { document.getElementById(ids[i]).textContent = '!'; }
+  });
+
+  // Recent transplants
+  const container = document.getElementById('dash-transplants');
+  try {
+    const data = await apiFetch('transplants');
+    if (!data.length) { container.innerHTML = emptyState('No transplant records yet.'); return; }
+    const recent = data.slice(0, 5);
+    let html = `<table><thead><tr>
+      <th>Patient</th><th>Organ</th><th>Donor</th><th>Doctor</th><th>Date</th><th>Status</th>
+    </tr></thead><tbody>`;
+    recent.forEach(row => {
+      const statusBadge = { 'Completed':'badge-green','Scheduled':'badge-blue','Failed':'badge-red','Cancelled':'badge-yellow' }[row.Status]||'badge-blue';
+      html += `<tr>
+        <td>${row.Patient_Name}</td>
+        <td><span class="badge badge-purple">${row.Organ_Required}</span></td>
+        <td>${row.Donor_Name}</td>
+        <td>${row.Doctor_Name}</td>
+        <td>${formatDate(row.Transplant_Date)}</td>
+        <td><span class="badge ${statusBadge}">${row.Status}</span></td>
+      </tr>`;
+    });
+    html += '</tbody></table>';
+    container.innerHTML = html;
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state">Make sure the server is running on port 3000.</div>`;
+  }
+}
+
+// ── Helpers ─────────────────────────────────────────────────
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  return new Date(dateStr).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+function emptyState(msg = 'No records found.') {
+  return `<div class="empty-state"><div class="empty-icon">📭</div><div>${msg}</div></div>`;
+}
+
+// ── Init ─────────────────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>
